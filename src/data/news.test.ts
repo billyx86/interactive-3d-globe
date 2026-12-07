@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FALLBACK_NEWS,
+  configuredProxyStrategy,
   filterNewsForCity,
   parseRss,
   shouldRefreshNews,
@@ -188,7 +189,7 @@ describe("proxy chain", () => {
     expect(live).toBe(true);
     // The three feeds each start on the self-hosted proxy (same origin).
     expect(calls.slice(0, 3).every((c) =>
-      c.startsWith("http://localhost:8080/api/proxy/"),
+      c.startsWith("http://localhost:8080/api/proxy?url="),
     )).toBe(true);
     // Each feed then falls through to the first public strategy.
     expect(calls.some((c) => c.includes("api.allorigins.win"))).toBe(true);
@@ -223,5 +224,36 @@ describe("proxy chain", () => {
       }),
     );
     await fetchWorldNews();
+  });
+
+  it("builds a ?url= query-param URL matching the /api/proxy route contract (issue #19)", () => {
+    const feedUrls = [
+      "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "https://example.com/rss?section=world&limit=10",
+      "http://feeds.example.org/news/all.xml",
+    ];
+
+    for (const base of [
+      "http://localhost:8080/api/proxy",
+      "http://localhost:8080/api/proxy/",
+      "/api/proxy",
+      "/api/proxy/",
+    ]) {
+      vi.stubEnv("VITE_NEWS_PROXY", base);
+      const strategy = configuredProxyStrategy();
+      expect(strategy).toBeDefined();
+
+      for (const feedUrl of feedUrls) {
+        const built = strategy!.build(feedUrl);
+        const parsedReq = new URL(built, "http://localhost:8080");
+        expect(parsedReq.pathname).toBe("/api/proxy");
+
+        const target = parsedReq.searchParams.get("url");
+        expect(target).toBe(feedUrl);
+
+        const parsedTarget = new URL(target!);
+        expect(["http:", "https:"]).toContain(parsedTarget.protocol);
+      }
+    }
   });
 });

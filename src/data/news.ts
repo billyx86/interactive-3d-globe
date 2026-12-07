@@ -124,7 +124,7 @@ const RSS_FEEDS = [
  * Each strategy maps a feed URL to a proxied URL. `via` identifies the
  * strategy for diagnostics.
  */
-type ProxyStrategy = { name: string; build: (url: string) => string };
+export type ProxyStrategy = { name: string; build: (url: string) => string };
 
 const PUBLIC_PROXY_STRATEGIES: ProxyStrategy[] = [
   {
@@ -137,14 +137,14 @@ const PUBLIC_PROXY_STRATEGIES: ProxyStrategy[] = [
   },
 ];
 
-// A self-hosted proxy (e.g. the Nitro route in server/proxy.ts) takes
+// A self-hosted proxy (e.g. the Nitro route in src/routes/api/proxy.ts) takes
 // priority when configured: same origin, no third-party transit.
-function configuredProxyStrategy(): ProxyStrategy | undefined {
-  const base = (import.meta.env?.VITE_NEWS_PROXY as string | undefined) ?? "";
-  if (!base.trim()) return undefined;
+export function configuredProxyStrategy(): ProxyStrategy | undefined {
+  const base = ((import.meta.env?.VITE_NEWS_PROXY as string | undefined) ?? "").trim();
+  if (!base) return undefined;
   return {
     name: "self-hosted",
-    build: (url) => `${base.replace(/\/+$/, "")}/${encodeURIComponent(url)}`,
+    build: (url) => `${base.replace(/\/+$/, "")}?url=${encodeURIComponent(url)}`,
   };
 }
 
