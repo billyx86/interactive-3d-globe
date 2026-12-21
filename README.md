@@ -28,6 +28,8 @@ chmod +x startup.sh && ./startup.sh
 
 App serves on **http://0.0.0.0:8080**
 
+To route RSS news feeds through a self-hosted proxy (such as the built-in `/api/proxy` route), copy `.env.example` to `.env` and set `VITE_NEWS_PROXY`. This is optional — when unset, the app falls back to public CORS proxies and then to a built-in curated fallback feed.
+
 ## Controls
 
 | Action | How |
