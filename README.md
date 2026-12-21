@@ -46,7 +46,7 @@ To route RSS news feeds through a self-hosted proxy (such as the built-in `/api/
 - `npm run dev` — development server
 - `npm run build` — production / Vercel build
 - `npm run typecheck` — TypeScript check
-- `npm test` — vitest suite (71 tests: cities, news, sun math, store, validation, SSRF)
+- `npm test` — vitest suite (cities, news, sun math, store, validation, SSRF)
 
 CI (GitHub Actions) runs typecheck + tests + build on every push and PR.
 
