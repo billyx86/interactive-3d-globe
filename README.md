@@ -50,6 +50,24 @@ To route RSS news feeds through a self-hosted proxy (such as the built-in `/api/
 
 CI (GitHub Actions) runs typecheck + tests + build on every push and PR.
 
+## Development & Testing
+
+Install dependencies from the lockfile and run the full local verification pipeline (matching CI):
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
+- `npm ci` — clean install of exact dependencies from `package-lock.json`
+- `npm run typecheck` — run TypeScript type checking (`tsc --noEmit`)
+- `npm test` — execute the Vitest unit test suite
+- `npm run build` — verify the production bundle compiles cleanly
+
+For local news feed proxying via the self-hosted `/api/proxy` route, copy `.env.example` to `.env` and set `VITE_NEWS_PROXY` (for example, `VITE_NEWS_PROXY=/api/proxy`). When left unset, the app falls back to public CORS proxies and the curated fallback feed.
+
 ## Adding cities
 
 Cities are curated data in `src/data/cities.ts`. To add one:
