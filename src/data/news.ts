@@ -229,13 +229,18 @@ export function parseRss(xml: string, source: string, maxItems = 15): NewsItem[]
     const description = stripHtml(block.match(TAG_RE("description"))?.[1] ?? "");
     if (!title) continue;
     const pubDate = (block.match(TAG_RE("pubDate"))?.[1] ?? "").trim();
+    const parsedDate = pubDate ? new Date(pubDate) : null;
+    const publishedAt =
+      parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? parsedDate.toISOString()
+        : new Date().toISOString();
     items.push({
       id: `${source}:${link || title}`,
       title,
       summary: description,
       source,
       url: link || "https://example.com",
-      publishedAt: pubDate ? new Date(pubDate).toISOString() : new Date().toISOString(),
+      publishedAt,
     });
     if (items.length >= maxItems) break;
   }
