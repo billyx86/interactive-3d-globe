@@ -67,6 +67,59 @@ describe("parseRss", () => {
   it("returns [] for non-RSS input", () => {
     expect(parseRss("<html><body>not a feed</body></html>", "S")).toEqual([]);
   });
+
+  it("falls back to current time on unparseable pubDate without dropping items (#30)", () => {
+    const feed = `<?xml version="1.0"?>
+<rss version="2.0"><channel>
+  <item>
+    <title>Valid date story</title>
+    <link>https://example.com/valid</link>
+    <pubDate>Tue, 18 Aug 2026 10:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Garbage date story</title>
+    <link>https://example.com/bad</link>
+    <pubDate>not-a-valid-date</pubDate>
+  </item>
+  <item>
+    <title>Another valid story</title>
+    <link>https://example.com/valid2</link>
+    <pubDate>Wed, 19 Aug 2026 12:30:00 GMT</pubDate>
+  </item>
+</channel></rss>`;
+
+    const before = Date.now();
+    const items = parseRss(feed, "Test Source");
+    const after = Date.now();
+
+    expect(items).toHaveLength(3);
+    expect(items[0]!.publishedAt).toBe("2026-08-18T10:00:00.000Z");
+    expect(items[1]!.title).toBe("Garbage date story");
+    const fallbackMs = Date.parse(items[1]!.publishedAt);
+    expect(Number.isNaN(fallbackMs)).toBe(false);
+    expect(fallbackMs).toBeGreaterThanOrEqual(before);
+    expect(fallbackMs).toBeLessThanOrEqual(after);
+    expect(items[2]!.publishedAt).toBe("2026-08-19T12:30:00.000Z");
+  });
+
+  it("falls back to current time when pubDate is missing or blank (#30)", () => {
+    const feed = `<rss><channel>
+      <item><title>No pubDate</title><link>https://example.com/none</link></item>
+      <item><title>Blank pubDate</title><link>https://example.com/blank</link><pubDate>   </pubDate></item>
+    </channel></rss>`;
+
+    const before = Date.now();
+    const items = parseRss(feed, "Test Source");
+    const after = Date.now();
+
+    expect(items).toHaveLength(2);
+    for (const item of items) {
+      const ms = Date.parse(item.publishedAt);
+      expect(Number.isNaN(ms)).toBe(false);
+      expect(ms).toBeGreaterThanOrEqual(before);
+      expect(ms).toBeLessThanOrEqual(after);
+    }
+  });
 });
 
 describe("FALLBACK_NEWS", () => {
