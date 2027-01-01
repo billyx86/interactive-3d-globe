@@ -235,7 +235,7 @@ export function isPrivateHostLiteral(hostname: string): boolean {
  * TOCTOU note: this is a pre-flight check; `fetch` resolves the hostname again
  * when opening the socket, so a short DNS-rebinding window remains. This is an
  * accepted trade-off because pinning the resolved IP in the request URL breaks
- * TLS SNI and certificate hostname verification.
+ * TLS SNI and certificate hostname verification (see issue #21).
  */
 export async function isBlockedHostname(
   hostname: string,

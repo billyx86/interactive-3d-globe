@@ -92,6 +92,19 @@ throw immediately, and `src/data/cities.test.ts` asserts the same invariants
 for the whole dataset. Markers, the city panel, and news filtering all read
 from the same `CITIES` array, so a new entry appears everywhere automatically.
 
+## Security notes
+
+- **DNS-rebinding trade-off on `/api/proxy` (issue #21):** `isBlockedHostname`
+  (`src/lib/ssrf.ts`) performs a DNS pre-flight check before `fetch` runs, and
+  `fetch` resolves the hostname again when opening the socket. That leaves a
+  short time-of-check/time-of-use (TOCTOU) window where an attacker-controlled
+  domain with a zero TTL could rebind to a private address between pre-flight
+  and connect. Pinning the pre-resolved IP directly into the upstream request
+  URL is intentionally not done because it breaks TLS SNI and certificate
+  hostname verification on standard HTTPS endpoints. Revisit this (e.g. with a
+  custom dispatcher/lookup hook or an explicit host allowlist) if `/api/proxy`
+  is ever opened to untrusted user input rather than fetching public RSS feeds.
+
 ## Assets
 
 Earth textures live in `public/textures/` (vendored — NASA Blue Marble /
