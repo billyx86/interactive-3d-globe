@@ -111,6 +111,14 @@ Earth textures live in `public/textures/` (vendored — NASA Blue Marble /
 Black Marble + three-globe topology, all public domain). To swap in higher
 resolutions, replace the files in place and keep the names.
 
+### Asset sources
+
+| File (`public/textures/`) | Source | Status |
+|---------------------------|--------|--------|
+| `earth-blue-marble.jpg` | NASA Blue Marble Next Generation | Public domain |
+| `earth-night.jpg` | NASA Black Marble | Public domain |
+| `earth-topology.png` | three-globe topology | Public domain |
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
